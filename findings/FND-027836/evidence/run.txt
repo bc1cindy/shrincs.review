@@ -1,0 +1,4 @@
+RACE: persist ok, path next=1 nlink=1, backup link next=0 nlink=1, open(backup) ok with next=0
+CONTROL link before check: StoreHardLinked (refused)
+CONTROL link after rename: next persist refuses StoreHardLinked
+OLD/NEW INODES DISTINCT: True
