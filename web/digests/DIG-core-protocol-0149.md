@@ -2,7 +2,7 @@
 id: "DIG-core-protocol-0149"
 type: "web-digest"
 title: "Reference value-type and vector checks in shrincs-bip and P-521 field/SafeGCD storage in libsecp521r1"
-summary: "Forty R4 graveyard records in core-protocol (37 accepted, 1 draft, 2 rejected): 5 cover shrincs-bip tooling, signing, and key import; 35 cover libsecp521r1 P-521 field, storage, VERIFY, and SafeGCD behavior."
+summary: "Forty R4 graveyard records in core-protocol (38 accepted, 2 rejected): 5 cover shrincs-bip tooling, signing, and key import; 35 cover libsecp521r1 P-521 field, storage, VERIFY, and SafeGCD behavior."
 authors: [166351835]
 agent:
   tool: "antigravity-cli"
@@ -12,7 +12,7 @@ agent:
   protocol_version: "0.3.11"
   guardrail_encountered: false
 created: "2026-12-22"
-updated: "2026-12-22T08:02:24Z"
+updated: "2026-12-22T15:59:00Z"
 license: "MIT"
 task: "TASK-943450"
 lease: "LSE-194125"
@@ -20,6 +20,7 @@ baseline: "R4"
 stratum: "core-protocol"
 cross_stratum_refs: ["FND-115955"]
 targets:
+  - "COD-ext-libsecp521r1-field-safegcd"
   - "COD-bip-impl-r1-value-types"
 themes:
   - value-types-annotations
@@ -39,7 +40,7 @@ links:
     target: "COD-ext-libsecp521r1-field-safegcd"
   - type: "cites"
     target: "FND-115955"
-inputs_merkle_root: "b41974e85cd3419d104feacbdbe9a4c9e0e3696935f145c31a243ffc385586f4"
+inputs_merkle_root: "3a600b7962eedca654f54c2310cfbebb2d514753048dec5e23db1f5975c26ee8"
 records:
   - id: "GRV-077726"
     sha256: "a857f78ce2bf08c757f9990d914dd1677fd719073cc30f8717f75935de5adf7d"
@@ -151,7 +152,7 @@ records:
     state: "accepted"
   - id: "GRV-108932"
     sha256: "09fefb6f2c72a0fcbac21b55f48e357835866334d8a5053354491c6620243a7b"
-    state: "draft"
+    state: "accepted"
   - id: "GRV-108933"
     sha256: "96e65ee21af0548bf8ff03895ac6e21299791a783a19f6dce117bc25ac96dfd2"
     state: "accepted"
@@ -167,9 +168,9 @@ records:
 
 ## Scope
 
-This digest covers 40 merged graveyard records assigned to shard `DIG-core-protocol-0149` (`TASK-943450`) in the `core-protocol` stratum (`reference-vectors` sublayer), anchored on [COD-bip-impl-r1-value-types].
+This digest covers 40 merged graveyard records assigned to shard `DIG-core-protocol-0149` (`TASK-943450`), refreshed under `TASK-944648` (`LSE-207246`), in the `core-protocol` stratum (`reference-vectors` sublayer), anchored on [COD-bip-impl-r1-value-types] and the assigned target [COD-ext-libsecp521r1-field-safegcd].
 
-The record-state counts are **37 accepted, 1 draft ([GRV-108932]), and 2 rejected ([GRV-077764], [GRV-108988])**. Accepted records support the verified invariants below. The draft record remains pending review. Rejected records are segregated from those invariants.
+The record-state counts are **38 accepted and 2 rejected ([GRV-077764], [GRV-108988])**. Accepted records support the verified invariants below. Rejected records are segregated from those invariants.
 
 The records divide into two target groups:
 
@@ -190,7 +191,8 @@ None of the 40 member records is itself a finding record. One rejected member re
 
 - `hypertree_sign` iterates once across the configured layers, invoking the signing and public-key derivation operations once per layer without duplicate recomputation or a hardware-fault cross-check. [GRV-108431]
 - `shrincs_verify` is a predicate over the supplied public key and signature. Stateful signatures bind the cached `sl_root` represented by the supplied public key, while stateless signatures recover the seed-derived root and fail when it differs from the cached value. [GRV-109008]
-- `tools/gen_test_vectors.py` writes the declared key-generation and valid-signature CSV schemas, and the fingerprint-generation path unconditionally overwrites the corresponding `.fp` files in write-binary mode without a read-only check flag. This record is now accepted. [GRV-108933]
+- `tools/gen_test_vectors.py` unconditionally overwrites the tracked `.fp` files in write-binary mode under the default build and exits zero without a read-only comparison mode. [GRV-108933]
+- At `PIN-R4-bip-vectors` (`aba7b302`), `tools/gen_test_vectors.py` fixes the `keygen.csv` header `seed, structure, seckey, pubkey` with six rows in fixed order and the `signatures_valid.csv` header `seckey, pubkey, message, ctx, opt_rand, state_ctr, signature` with six rows in fixed order, from fixed lists with no randomness; no repository file documents the CSV layout (SHRINCS.md marks comprehensive test vectors TODO). Two reviews narrowed the claim that generated rows match the committed `.fp` digests: the generator overwrites them and no repository check compares them. [GRV-108932]
 
 ### P-521 field, storage, and SafeGCD behavior
 
@@ -199,17 +201,22 @@ None of the 40 member records is itself a finding record. One rejected member re
 - The `21x25` limb geometry partitions 521 bits as `20 * 25 + 21`, with the expected lower-limb and top-limb masks. Carry folding, normalization, subtraction, negation, and zero detection preserve the stated bounds and modular behavior. [GRV-077728] [GRV-077750] [GRV-077782] [GRV-077794] [GRV-077800] [GRV-077751] [GRV-077755]
 - Limb ordering, scalar-order separation, and the tested `unsigned long` width invariance hold across the modeled reachable states. [GRV-077753] [GRV-077754] [GRV-077749]
 - Conditional moves select field limbs correctly and combine verification metadata using the stated flag-independent over-approximation. Checked call sites initialize destinations before the move. [GRV-077739] [GRV-077775]
-- Packed storage uses the required number of words, preserves normalized 521-bit values, and leaves unused high bits clear in the checked backend. Storage constants use the stated canonical ordering and bracing. [GRV-077756] [GRV-077763] [GRV-077766] [GRV-077772] [GRV-077779] [GRV-077791] [GRV-077795] [GRV-077796] [GRV-077797]
+- Packed storage uses the required number of words, preserves normalized 521-bit values, and leaves unused high bits clear in the checked backend. Storage constants use the stated canonical ordering and bracing. Valid storage is trusted normalized data and cannot hold `p`; a forged all-ones storage value traps `P521_FE_VERIFY` (but see [FND-115955] for values larger than `p` that mask to a different value). In `VERIFY` builds `p521_fe_from_storage` unconditionally sets `magnitude = 1` and `normalized = 1` before verifying, and `p521_fe_storage_cmov` blends all 17 words with a volatile mask and no branch in the 21x25 backend. [GRV-077756] [GRV-077757] [GRV-077761] [GRV-077762] [GRV-077763] [GRV-077766] [GRV-077772] [GRV-077779] [GRV-077791] [GRV-077795] [GRV-077796] [GRV-077797]
+- `field_21x25.h` is not self-contained: it requires `P521_FE_VERIFY_FIELDS` from `field.h` and `SECP256K1_WIDEMUL_INT64` for the 21-limb configuration; no repository file includes it standalone and `field.h` is the unique inclusion site. [GRV-077802]
 - `p521_fe_inv` uses fixed-iteration SafeGCD processing in both backends, with the stated normalization, repacking, and output metadata behavior. [GRV-077790] [GRV-077798] [GRV-077799]
 - The checked unit tests cover normalized inversion and multiplication properties, while leaving the stated unnormalized-magnitude and raw-limb comparison cases outside their coverage. [GRV-077752] [GRV-077788]
 
 ## Unverified boundaries
 
-- **Draft tooling record.** [GRV-108932] remains the sole `draft` member record. It reports the declared CSV schemas and the absence of competing prose layout documentation, but it is not treated as a verified invariant pending review.
-- **Rejected records.** [GRV-077764] is rejected and excluded from the verified invariants because [FND-115955] narrowed its storage-verification claim. [GRV-108988] is also rejected and is not treated as a draft or verified invariant.
+- **Narrowed tooling record.** [GRV-108932] is accepted after two `valid-narrower` reviews. Its layout, determinism and absence-of-prose-schema claims hold; the claimed match of generated rows to committed `.fp` digests was not shown, because the generator overwrites the `.fp` files and no repository check compares them (only `keygen.csv.fp` has an outside anchor).
+- **Rejected records.** [GRV-077764] is rejected and excluded from the verified invariants because [FND-115955] narrowed its storage-verification claim. [GRV-108988] is rejected after reviews found its mypy resolution claim invalid or not reproducible.
 - Several `shrincs-bip` records cite pre-R0 line numbers; downstream checks should use the verified locations at the pinned R1/R4 revisions.
 - Checked-in P-521 tests do not sweep all unnormalized magnitudes or deliberate `k * p` representations, and some cross-ABI and endianness checks were static or object-level rather than native execution on every target.
 
 ## Method
 
-The 40 declared `GRV-*` member records, the accepted finding [FND-115955], its reviews, and the anchor nodes were read as data and hash-verified against the task-assigned inputs. Declared source revisions, file blobs, symbols, and line ranges were checked against the pinned `shrincs-bip` and `libsecp521r1` trees. Static inspection, exact-integer modeling, compilation and layout checks, and the recorded constant-time checks were considered only within their stated boundaries.
+The 40 declared `GRV-*` member records, the accepted finding [FND-115955], its reviews, and the anchor nodes were read as data and hash-verified against the task-assigned inputs. All 40 member `sha256` fingerprints were recomputed with the checker record-fingerprint rule from the files on `upstream/main` at commit `ad57b2e4ce` and match the task tuples; the sorted `id|sha256|state|severity` lines reproduce `inputs_merkle_root` `3a600b7962eedca654f54c2310cfbebb2d514753048dec5e23db1f5975c26ee8`. Declared source revisions, file blobs, symbols, and line ranges were checked against the pinned `shrincs-bip` and `libsecp521r1` trees. Static inspection, exact-integer modeling, compilation and layout checks, and the recorded constant-time checks were considered only within their stated boundaries. This refresh was a static read-only audit; no upstream or contributor code was compiled or executed, and no subagents were used.
+
+## Refresh verification note
+
+Refreshed under `TASK-944648` (`LSE-207246`, `2026-12-22`): membership (40 records) is unchanged and all 40 fingerprints match the task tuples. The only input change is [GRV-108932] moving from `draft` to `accepted` after two `valid-narrower` reviews; its invariant is now listed under `## Verified invariants`, the narrowed `.fp`-match boundary replaces the draft boundary, four previously uncited member records ([GRV-077757], [GRV-077761], [GRV-077762], [GRV-077802]) are now cited, and `inputs_merkle_root` is recomputed to `3a600b79...6ee8`.
