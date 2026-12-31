@@ -1,0 +1,14 @@
+data rows: 103 rows with signatures: 91 invalid-secret-key rows without signature: 12 point rows: 13
+CSV verification results among signature rows: 67 TRUE, 24 FALSE
+spec mismatches: []
+rows with R.x == 0: [('83', 8, 0, 'k is 0 and x(R) is encoded as 0: sG - eP is infinite, but R is the point with X coordinate 0 and not the point at infinity')]
+rows with R encoding X == n: []
+rows with sG - eP == infinity: [('83', 'k is 0 and x(R) is encoded as 0: sG - eP is infinite, but R is the point with X coordinate 0 and not the point at infinity')]
+point-test rows with X == n: []
+point-test X=0 rows: [('0', '0800', 'X is zero and Y is even'), ('1', '0A00', 'X is zero and Y is odd')]
+is_x(0): True is_x(n): False
+sentinel matches raw_point_bytes(n,0): True
+mutant odd-X0 mismatches on 91 signature rows: []
+mutant X=n-sentinel mismatches on 91 signature rows: []
+witness odd-X0 R0=0a sig0=1a s=00000000000000000000000000000000000000000000000000000000000000000000e1f4439eca0a3929d93657e37dac47684b0fafbfb3f3c9bf28127acb3caefd80 spec: False mutant: True
+witness X=n-sentinel R0=09 sig0=19 s=00000000000000000000000000000000000000000000000000000000000000000000f417cb79f23505808202f667f5fe316d9424cb3cf1949061a1961c05fbc3fadc spec: False mutant: True
