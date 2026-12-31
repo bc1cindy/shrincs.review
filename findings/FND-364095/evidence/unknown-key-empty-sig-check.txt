@@ -1,0 +1,14 @@
+pinned_blob_sha1 bbe36819e707c2c717e83e26086d982b05427224
+sha256 d95c2c7a14ce0a7d33bd676662ce130f22768b850eb09a686aea04838218df33
+line_count 663
+0x0 unknown OP_CHECKSIG=push_empty_vector(false) OP_CHECKSIGVERIFY=fail OP_CHECKSIGADD=push_count
+0x4 unknown OP_CHECKSIG=push_empty_vector(false) OP_CHECKSIGVERIFY=fail OP_CHECKSIGADD=push_count
+0x44 unknown OP_CHECKSIG=push_empty_vector(false) OP_CHECKSIGVERIFY=fail OP_CHECKSIGADD=push_count
+0x81 unknown OP_CHECKSIG=push_empty_vector(false) OP_CHECKSIGVERIFY=fail OP_CHECKSIGADD=push_count
+0x5 unknown OP_CHECKSIG=push_empty_vector(false) OP_CHECKSIGVERIFY=fail OP_CHECKSIGADD=push_count
+0x80 unknown OP_CHECKSIG=push_empty_vector(false) OP_CHECKSIGVERIFY=fail OP_CHECKSIGADD=push_count
+0x1 defined OP_CHECKSIG=push_empty_vector(false) OP_CHECKSIGVERIFY=fail OP_CHECKSIGADD=push_count
+0x2 defined OP_CHECKSIG=push_empty_vector(false) OP_CHECKSIGVERIFY=fail OP_CHECKSIGADD=push_count
+0x40 defined OP_CHECKSIG=push_empty_vector(false) OP_CHECKSIGVERIFY=fail OP_CHECKSIGADD=push_count
+0x43 defined OP_CHECKSIG=push_empty_vector(false) OP_CHECKSIGVERIFY=fail OP_CHECKSIGADD=push_count
+ASSERTIONS PASS
